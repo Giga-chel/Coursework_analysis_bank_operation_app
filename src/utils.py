@@ -17,6 +17,7 @@ file_handler.setFormatter(formatter)
 app_logger.addHandler(file_handler)
 app_logger.setLevel(logging.DEBUG)
 
+
 def get_xlsx_data(file_path: str) -> pd.DataFrame:
     """Функция принимающая путь к файлу для чтения .xlsx и возврат к DataFrame"""
     try:
@@ -27,6 +28,7 @@ def get_xlsx_data(file_path: str) -> pd.DataFrame:
         df = pd.DataFrame()
     return df
 
+
 def load_user_settings(file_path: str) -> dict[str, list | str]:
     """Функция возвращающая словарь из библиотеки json"""
     try:
@@ -36,6 +38,7 @@ def load_user_settings(file_path: str) -> dict[str, list | str]:
         app_logger.error(f"Ошибка при чтении файла: {e}")
         data = {}
     return data
+
 
 def get_currency_rates(currency: str) -> float | None:
     """Функция делающая запрос курс валют"""
@@ -60,6 +63,7 @@ def get_currency_rates(currency: str) -> float | None:
     except Exception as e:
         app_logger.error(f"Исключение при запросе курса: {e}")
         return None
+
 
 def get_stock_prices(symbols: list[str]) -> list[dict]:
     """Функция делающая запрос акций"""
