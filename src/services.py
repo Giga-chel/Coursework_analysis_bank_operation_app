@@ -5,6 +5,7 @@ import logging
 import os
 
 from typing import List, Dict, Any, Union
+from collections import defaultdict
 
 app_logger = logging.getLogger(__name__)
 os.makedirs("logs", exist_ok=True)
@@ -56,3 +57,44 @@ def investment_bank(month: str, transactions: List[Dict[str, Any]], limit: int) 
 
     return json.dumps({"investment_bank": round(total_savings, 2)})
 
+def cashback_categories(year: int, month: int, transactions: List[Dict[str, Any]]) -> str:
+    """Возвращает анализ выгодных категорий для повышенного кешбэка.
+
+    Функция фильтрует транзакции за указанный год и месяц, суммирует кешбэк
+    по каждой категории и возвращает результат в формате JSON.
+
+    Args:
+        year (int): Год, за который проводится анализ.
+        month (int): Месяц, за который проводится анализ.
+        transactions (List[Dict[str, Any]]): Список транзакций.
+
+    Returns:
+        str: JSON-строка со словарем, где ключи — категории, а значения — сумма кешбэка.
+    """
+
+    def is_match(t: Dict[str, Any]) -> bool:
+        try:
+            date_str = t.get("Дата операции")
+            if not date_str:
+                return False
+            dt = datetime.datetime.strptime(date_str, "%Y-%m-%d")
+            return dt.year == year and dt.month == month
+        except Exception:
+            return False
+
+    filtered_transactions = filter(is_match, transactions)
+
+    result_dict = defaultdict(float)
+
+    for t in filtered_transactions:
+        category = t.get("Категория")
+        cashback = t.get("Кэшбэк")
+
+        if category and cashback is not None:
+            try:
+                result_dict[category] += float(cashback)
+            except (ValueError, TypeError) as e:
+                app_logger.error(f"Неверная категория данных {category}: {e}")
+                continue
+
+    return json.dumps(result_dict, ensure_ascii=False, indent=4)
