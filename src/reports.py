@@ -54,3 +54,52 @@ def report_to_file(filename=None):
     else:
         return decorator
 
+@report_to_file
+def spending_by_weekday(df: pd.DataFrame, date=None, category=None):
+    """Возвращает средние траты в рабочие и выходные дни за последние 3 месяца.
+
+        Анализирует траты за период от указанной даты назад на 3 месяца.
+        Разделяет операции на рабочие дни (Пн-Пт) и выходные (Сб-Вс).
+
+        Args:
+            df (pd.DataFrame): DataFrame с транзакциями.
+            date (str, optional): Дата отсчета в формате 'YYYY-MM-DD'.
+                                  Если не указана, используется текущая дата. По умолчанию None.
+            category (str, optional): Категория для фильтрации транзакций.
+                                      Если не указана, учитываются все категории. По умолчанию None.
+
+        Returns:
+            str: JSON-строка со средними тратами для рабочих и выходных дней.
+                 Формат: {"Рабочие дни": 100.0, "Выходные дни": 200.0}.
+        """
+    dates = pd.to_datetime(df["Дата операции"])
+    if date is None:
+        current_date = datetime.datetime.now()
+    else:
+        current_date = datetime.datetime.strptime(date, "%Y-%m-%d")
+
+    start_date = current_date - pd.DateOffset(months=3)
+
+    mask = (dates >= start_date) & (dates <= current_date)
+    filtered_df = df[mask]
+
+    if category is not None:
+        filtered_df = filtered_df[filtered_df["Категория"] == category]
+
+    expenses_only = filtered_df[filtered_df["Сумма операции"] < 0]
+    mask_work = expenses_only["Дата операции"].dt.dayofweek < 5
+    avg_work_expenses = abs(expenses_only[mask_work]["Сумма операции"].mean())
+    mask_weekend = expenses_only["Дата операции"].dt.dayofweek >= 5
+    avg_weekend_expenses = abs(expenses_only[mask_weekend]["Сумма операции"].mean())
+
+    if math.isnan(avg_work_expenses):
+        avg_work_expenses = 0
+    if math.isnan(avg_weekend_expenses):
+        avg_weekend_expenses = 0
+
+    result_dict = {
+        "Рабочие дни": round(avg_work_expenses, 2),
+        "Выходные дни": round(avg_weekend_expenses, 2),
+    }
+
+    return json.dumps(result_dict, ensure_ascii=False)
