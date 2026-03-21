@@ -20,15 +20,22 @@ app_logger.setLevel(logging.DEBUG)
 
 
 def events(df: pd.DataFrame, date: str, range_type: str = "M") -> str:
-    """Функция формирует отчет о событиях за период.
+    """Формирует JSON-отчет о транзакциях за указанный период.
+
+    Функция фильтрует транзакции по дате, рассчитывает расходы и поступления,
+    группирует их по категориям и добавляет курсы валют/акций.
 
     Args:
-    df (pd.DataFrame): Датафрейм с транзакциями.
-    date (str): Дата в формате 'YYYY-MM-DD'.
-    range_type (str): Тип диапазона ('W', 'M', 'Y', 'ALL').
+        df (pd.DataFrame): Датафрейм с транзакциями.
+        date (str): Строка с датой в формате 'YYYY-MM-DD' (например, '2020-05-20').
+        range_type (str): Тип периода:
+            'W' — неделя;
+            'M' — месяц (по умолчанию);
+            'Y' — год;
+            'ALL' — все данные.
 
     Returns:
-    str: JSON-строка с результатами анализа.
+        str: JSON-строка с результатами анализа.
     """
     date_obj = datetime.strptime(date, "%Y-%m-%d")
     date_pd = pd.to_datetime(date_obj)

@@ -20,7 +20,15 @@ app_logger.setLevel(logging.DEBUG)
 
 
 def get_xlsx_data(file_path: str) -> pd.DataFrame:
-    """Функция принимающая путь к файлу для чтения .xlsx и возврат к DataFrame"""
+    """Считывает данные из Excel-файла и возвращает DataFrame.
+
+        Args:
+            file_path (str): Путь к файлу Excel (.xlsx).
+
+        Returns:
+            pd.DataFrame: Датафрейм с очищенными названиями колонок.
+                          Возвращает пустой DataFrame в случае ошибки чтения.
+        """
     try:
         df = pd.read_excel(file_path)
         df.columns = df.columns.str.strip()
@@ -31,7 +39,15 @@ def get_xlsx_data(file_path: str) -> pd.DataFrame:
 
 
 def load_user_settings(file_path: str) -> dict[str, list[str] | str]:
-    """Функция возвращающая словарь из библиотеки json"""
+    """Загружает пользовательские настройки из JSON-файла.
+
+        Args:
+            file_path (str): Путь к файлу настроек (например, user_settings.json).
+
+        Returns:
+            dict[str, list[str] | str]: Словарь с настройками пользователя.
+                                         Возвращает пустой словарь при ошибке.
+        """
     try:
         with open(file_path, "r", encoding="utf-8") as f:
             data: dict[str, list[str] | str] = json.load(f)
@@ -42,7 +58,15 @@ def load_user_settings(file_path: str) -> dict[str, list[str] | str]:
 
 
 def get_currency_rates(currency: str) -> float | None:
-    """Функция делающая запрос курс валют"""
+    """Получает текущий курс валюты по отношению к рублю через внешний API.
+
+    Args:
+        currency (str): Код валюты (например, 'USD', 'EUR').
+
+    Returns:
+        float | None: Курс валюты. Возвращает None, если API вернул ошибку
+                      или произошла ошибка соединения.
+    """
     url = "https://api.apilayer.com/exchangerates_data/latest"
     api_key = os.getenv("API_KEY")
     payload = {"base": currency, "symbols": "RUB"}
@@ -67,7 +91,15 @@ def get_currency_rates(currency: str) -> float | None:
 
 
 def get_stock_prices(symbols: list[str]) -> list[dict]:
-    """Функция делающая запрос акций"""
+    """Получает текущие цены на акции через внешний API.
+
+    Args:
+        symbols (list[str]): Список тикеров акций (например, ['AAPL', 'GOOGL']).
+
+    Returns:
+        list[dict]: Список словарей с ключами 'symbol' и 'price'.
+                    Пустой список, если ни одна цена не получена.
+    """
     stock_prices_list = []
     for symbol in symbols:
         url = "https://api.twelvedata.com/quote"

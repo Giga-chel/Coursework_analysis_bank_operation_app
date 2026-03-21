@@ -10,6 +10,11 @@ file_path = os.path.join(ROOT_PATH, "data", "operations.xlsx")
 
 
 def main() -> None:
+    """Основная функция запуска приложения.
+
+    Загружает данные, вызывает функции формирования отчетов,
+    сервисов и выводит результаты в консоль.
+    """
     df = get_xlsx_data(file_path)
     transactions = df.to_dict("records")
 

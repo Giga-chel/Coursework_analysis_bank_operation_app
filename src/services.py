@@ -18,15 +18,17 @@ app_logger.setLevel(logging.DEBUG)
 
 
 def investment_bank(month: str, transactions: list[dict[str, Any]], limit: int) -> str:
-    """Функция возвращает сумму, которую удалось бы отложить в 'Инвесткопилку'.
+    """Рассчитывает сумму накоплений в "Инвесткопилке" за месяц.
+
+    Функция округляет суммы трат вверх до указанного лимита и считает разницу.
 
     Args:
-        month (str): Месяц в формате 'YYYY-MM'.
-        transactions (List[Dict[str, Any]]): Список транзакций.
-        limit (int): Шаг округления.
+        month (str): Месяц для расчета в формате 'YYYY-MM'.
+        transactions (list[dict[str, Any]]): Список словарей с транзакциями.
+        limit (int): Шаг округления (например, 10, 50, 100).
 
     Returns:
-        str: JSON-строка с суммой накоплений.
+        str: JSON-строка с ключом 'investment_bank' и суммой накоплений.
     """
     if limit <= 0:
         app_logger.error(f"Некорректный лимит округления: {limit}")
@@ -65,18 +67,17 @@ def investment_bank(month: str, transactions: list[dict[str, Any]], limit: int) 
 
 
 def cashback_categories(year: int, month: int, transactions: list[dict[str, Any]]) -> str:
-    """Возвращает анализ выгодных категорий для повышенного кешбэка.
+    """Анализирует категории для повышенного кешбэка за указанный месяц.
 
-    Функция фильтрует транзакции за указанный год и месяц, суммирует кешбэк
-    по каждой категории и возвращает результат в формате JSON.
+    Функция фильтрует транзакции по году и месяцу, суммирует кешбэк по категориям.
 
     Args:
-        year (int): Год, за который проводится анализ.
-        month (int): Месяц, за который проводится анализ.
-        transactions (List[Dict[str, Any]]): Список транзакций.
+        year (int): Год анализа.
+        month (int): Месяц анализа (1-12).
+        transactions (list[dict[str, Any]]): Список словарей с транзакциями.
 
     Returns:
-        str: JSON-строка со словарем, где ключи — категории, а значения — сумма кешбэка.
+        str: JSON-строка со словарем категорий и суммой кешбэка.
     """
 
     def is_match(t: dict[str, Any]) -> bool:

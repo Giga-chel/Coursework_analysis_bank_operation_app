@@ -22,11 +22,10 @@ app_logger.setLevel(logging.DEBUG)
 def report_to_file(filename: str | None = None) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
     """Декоратор для записи результата работы функции в JSON-файл.
 
-    Записывает результат, возвращаемый функцией, в файл.
-    Если имя файла не указано, создает файл с именем функции.
+    Если имя файла не передано, используется имя функции + .json.
 
     Args:
-        filename (str, optional): Имя файла для записи. По умолчанию None.
+        filename (str | None): Имя файла для записи. По умолчанию None.
 
     Returns:
         Callable: Декоратор, оборачивающий функцию.
@@ -64,19 +63,15 @@ def report_to_file(filename: str | None = None) -> Callable[[Callable[..., Any]]
 def spending_by_weekday(df: pd.DataFrame, date: str | None = None, category: str | None = None) -> str:
     """Возвращает средние траты в рабочие и выходные дни за последние 3 месяца.
 
-    Анализирует траты за период от указанной даты назад на 3 месяца.
-    Разделяет операции на рабочие дни (Пн-Пт) и выходные (Сб-Вс).
-
     Args:
-        df (pd.DataFrame): DataFrame с транзакциями.
-        date (str, optional): Дата отсчета в формате 'YYYY-MM-DD'.
-                              Если не указана, используется текущая дата. По умолчанию None.
-        category (str, optional): Категория для фильтрации транзакций.
-                                  Если не указана, учитываются все категории. По умолчанию None.
+        df (pd.DataFrame): Датафрейм с транзакциями.
+        date (str | None): Дата отсчета в формате 'YYYY-MM-DD'.
+                           Если None, используется текущая дата.
+        category (str | None): Категория для фильтрации.
+                               Если None, учитываются все категории.
 
     Returns:
-        str: JSON-строка со средними тратами для рабочих и выходных дней.
-             Формат: {"Рабочие дни": 100.0, "Выходные дни": 200.0}.
+        str: JSON-строка со средними тратами для 'Рабочие дни' и 'Выходные дни'.
     """
     df["Дата операции"] = pd.to_datetime(df["Дата операции"], errors="coerce", dayfirst=True)
     if date is None:
