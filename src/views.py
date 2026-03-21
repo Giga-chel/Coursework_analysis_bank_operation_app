@@ -41,4 +41,11 @@ def events(df: pd.DataFrame, date: str, range_type: str = "M") -> str:
     cat_top_seven = cat_sum_sorted.head(7)
     cat_rest = cat_sum_sorted.iloc[7:]
     cat_rest_sum = cat_rest.sum()
-    
+
+    expenses_main = []
+    for cat, amount in cat_top_seven.items():
+        sum_top_expen = round(abs(amount))
+        expenses_main.append({"category": cat, "amount": sum_top_expen})
+    if cat_rest_sum != 0:
+        sum_expenses_rest = round(abs(cat_rest_sum))
+        expenses_main.append({"category": "Остальное", "amount": sum_expenses_rest})
