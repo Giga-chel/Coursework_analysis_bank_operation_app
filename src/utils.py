@@ -1,10 +1,11 @@
 from __future__ import annotations
-import pandas as pd
-import logging
-import json
-import os
-import requests
 
+import json
+import logging
+import os
+
+import pandas as pd
+import requests
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -29,11 +30,11 @@ def get_xlsx_data(file_path: str) -> pd.DataFrame:
     return df
 
 
-def load_user_settings(file_path: str) -> dict[str, list | str]:
+def load_user_settings(file_path: str) -> dict[str, list[str] | str]:
     """Функция возвращающая словарь из библиотеки json"""
     try:
         with open(file_path, "r", encoding="utf-8") as f:
-            data = json.load(f)
+            data: dict[str, list[str] | str] = json.load(f)
     except Exception as e:
         app_logger.error(f"Ошибка при чтении файла: {e}")
         data = {}
@@ -54,7 +55,7 @@ def get_currency_rates(currency: str) -> float | None:
 
         if status_code == 200:
             result = response.json()
-            rate = result["rates"]["RUB"]
+            rate = float(result["rates"]["RUB"])
             return rate
         else:
             app_logger.error(f"Ошибка API: {status_code}. Ответ: {response.text}")

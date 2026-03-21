@@ -1,12 +1,12 @@
 from __future__ import annotations
-import math
+
 import datetime
 import json
 import logging
+import math
 import os
-
-from typing import Any
 from collections import defaultdict
+from typing import Any
 
 app_logger = logging.getLogger(__name__)
 os.makedirs("logs", exist_ok=True)
@@ -91,7 +91,7 @@ def cashback_categories(year: int, month: int, transactions: list[dict[str, Any]
 
     filtered_transactions = filter(is_match, transactions)
 
-    result_dict = defaultdict(float)
+    result_dict: defaultdict[str, float] = defaultdict(float)
 
     for t in filtered_transactions:
         category = t.get("Категория")

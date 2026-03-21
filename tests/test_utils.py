@@ -1,7 +1,8 @@
-import pytest
+from unittest.mock import mock_open, patch
+
 import pandas as pd
-from unittest.mock import patch, mock_open
-from src.utils import get_xlsx_data, load_user_settings, get_currency_rates, get_stock_prices
+
+from src.utils import get_currency_rates, get_stock_prices, get_xlsx_data, load_user_settings
 
 
 def test_get_xlsx_data_success():

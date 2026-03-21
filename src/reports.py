@@ -1,10 +1,13 @@
 from __future__ import annotations
-import math
+
 import datetime
+import functools
 import json
 import logging
+import math
 import os
-import functools
+from typing import Any, Callable
+
 import pandas as pd
 
 app_logger = logging.getLogger(__name__)
@@ -16,7 +19,7 @@ app_logger.addHandler(file_handler)
 app_logger.setLevel(logging.DEBUG)
 
 
-def report_to_file(filename=None):
+def report_to_file(filename: str | None = None) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
     """Декоратор для записи результата работы функции в JSON-файл.
 
     Записывает результат, возвращаемый функцией, в файл.
@@ -29,9 +32,9 @@ def report_to_file(filename=None):
         Callable: Декоратор, оборачивающий функцию.
     """
 
-    def decorator(func):
+    def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
         @functools.wraps(func)
-        def wrapper(*args, **kwargs):
+        def wrapper(*args: Any, **kwargs: Any) -> Any:
             result = func(*args, **kwargs)
 
             if isinstance(filename, str):

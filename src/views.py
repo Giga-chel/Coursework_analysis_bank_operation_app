@@ -1,12 +1,14 @@
 from __future__ import annotations
-import pandas as pd
-from datetime import datetime, timedelta
+
 import json
 import logging
 import os
-
+from datetime import datetime, timedelta
 from typing import Any
-from src.utils import load_user_settings, get_currency_rates, get_stock_prices
+
+import pandas as pd
+
+from src.utils import get_currency_rates, get_stock_prices, load_user_settings
 
 app_logger = logging.getLogger(__name__)
 os.makedirs("logs", exist_ok=True)
@@ -95,7 +97,11 @@ def events(df: pd.DataFrame, date: str, range_type: str = "M") -> str:
         if get_currency_rates_api is not None:
             currency_rates_list.append({"currency": currency, "rate": get_currency_rates_api})
 
-    stock_prices_list = get_stock_prices(settings["user_stocks"])
+    user_stocks = settings.get("user_stocks", [])
+    if isinstance(user_stocks, list):
+        stock_prices_list = get_stock_prices(user_stocks)
+    else:
+        stock_prices_list = []
 
     result = {
         "expenses": {

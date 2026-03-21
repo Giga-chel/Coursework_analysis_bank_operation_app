@@ -1,5 +1,7 @@
-import pytest
+from typing import Any
+
 import pandas as pd
+import pytest
 
 
 @pytest.fixture
@@ -13,7 +15,7 @@ def test_transactions_df() -> pd.DataFrame:
 
 
 @pytest.fixture
-def test_transactions_list() -> list:
+def test_transactions_list() -> list[dict[str, Any]]:
     transactions = [
         {"Дата операции": "2020-05-10", "Сумма операции": -150.0, "Кэшбэк": 5.0, "Категория": "Такси"},
         {"Дата операции": "2020-05-15", "Сумма операции": -70.0, "Кэшбэк": 0.0, "Категория": "Кафе"},
@@ -23,6 +25,6 @@ def test_transactions_list() -> list:
 
 
 @pytest.fixture
-def mock_user_settings():
+def mock_user_settings() -> dict[str, list[str] | str]:
     settings_dict = {"user_currencies": ["EUR", "RUB"], "user_stocks": ["AMZN", "GOOGL", "MSFT"]}
     return settings_dict
