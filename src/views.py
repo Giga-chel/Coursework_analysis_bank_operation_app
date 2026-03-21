@@ -28,3 +28,17 @@ def events(df: pd.DataFrame, date: str, range_type: str = "M") -> str:
         start_date = df["Дата операции"].min()
     else:
         start_date = date_pd.replace(day=1)
+
+    mask = (df["Дата операции"] >= start_date) & (df["Дата операции"] <= date_pd)
+    filtered_df = df[mask]
+
+    df_expenses = filtered_df[filtered_df["Сумма операции"] < 0]
+    df_income = filtered_df[filtered_df["Сумма операции"] > 0]
+
+    cat_grp_expenses = df_expenses.groupby("Категория")
+    cat_sum = cat_grp_expenses["Сумма операции"].sum()
+    cat_sum_sorted = cat_sum.sort_values(ascending=True)
+    cat_top_seven = cat_sum_sorted.head(7)
+    cat_rest = cat_sum_sorted.iloc[7:]
+    cat_rest_sum = cat_rest.sum()
+    
