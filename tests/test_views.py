@@ -1,0 +1,21 @@
+import pytest
+import json
+from unittest.mock import patch
+
+from src.views import events
+
+@patch('src.views.get_stock_prices')
+@patch('src.views.get_currency_rates')
+def test_events_date_filtering(mock_get_currency, mock_get_stocks, test_transactions_df):
+    mock_get_currency.return_value = 75.0
+    mock_get_stocks.return_value = [{"symbol": "AMZN", "price": 100}]
+
+    json_result = events(test_transactions_df, "2020-05-20", "M")
+
+    data = json.loads(json_result)
+
+    assert data["expenses"]["total_amount"] == 600
+
+    categories = [item["category"] for item in data["expenses"]["main"]]
+    assert "Кафе" not in categories
+    assert "Супермаркеты" in categories
