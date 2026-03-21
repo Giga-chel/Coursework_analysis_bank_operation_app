@@ -58,3 +58,12 @@ def events(df: pd.DataFrame, date: str, range_type: str = "M") -> str:
     for cat, amount in expenses_cash_transfer_sum_sorted.items():
         sum_transfer = round(abs(amount))
         transfers_and_cash_list.append({"category": cat, "amount": sum_transfer})
+
+    cat_grp_income = df_income.groupby("Категория")
+    cat_sum_income = cat_grp_income["Сумма операции"].sum()
+    cat_sum_income_sorted = cat_sum_income.sort_values(ascending=False)
+
+    income_main = []
+    for cat, amount in cat_sum_income_sorted.items():
+        sum_income = round(abs(amount))
+        income_main.append({"category": cat, "amount": sum_income})
