@@ -28,8 +28,13 @@ def get_xlsx_data(file_path: str) -> pd.DataFrame:
 
 def load_user_settings(file_path: str) -> dict[str, Union[List, str]]:
     """Функция возвращающая словарь из библиотеки json"""
-    with open(file_path, "r", encoding="utf-8") as f:
-        return json.load(f)
+    try:
+        with open(file_path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+    except Exception as e:
+        app_logger.error(f"Ошибка при чтении файла: {e}")
+        data = {}
+    return data
 
 def get_currency_rates(currency: str) -> Union[float, None]:
     """Функция делающая запрос курс валют"""
@@ -44,8 +49,7 @@ def get_currency_rates(currency: str) -> Union[float, None]:
     result = response.json()
     if status_code == 200:
         rate = result["rates"]["RUB"]
-        result = rate
-        return result
+        return rate
     else:
         app_logger.error(f"Ошибка API: {status_code}, {result}")
         return None
@@ -63,9 +67,9 @@ def get_stock_prices(symbols: list[str]) -> list[dict]:
         status_code = response.status_code
         result = response.json()
         if status_code == 200:
+            price = result["close"]
             stock_data = {"symbol": symbol, "price": price}
             app_logger.info(f"Успешно получена цена для {symbol}: {price}")
-            price = result["close"]
             stock_prices_list.append(stock_data)
         else:
             app_logger.warning(f"Ошибка API: {status_code}, {result}")
