@@ -30,3 +30,22 @@ def load_user_settings(file_path: str) -> dict[str, Union[List, str]]:
     """Функция возвращающая словарь из библиотеки json"""
     with open(file_path, "r", encoding="utf-8") as f:
         return json.load(f)
+
+def get_currency_rates(currency: str) -> Union[float, None]:
+    """Функция делающая запрос курс валют"""
+    url = "https://api.apilayer.com/exchangerates_data/latest"
+    api_key = os.getenv("API_KEY")
+    payload = {"base": currency, "symbols": "RUB"}
+    headers = {"apikey": api_key}
+    app_logger.info(f"Запрос курса для {currency}...")
+    response = requests.get(url, headers=headers, params=payload)
+
+    status_code = response.status_code
+    result = response.json()
+    if status_code == 200:
+        rate = result["rates"]["RUB"]
+        result = rate
+        return result
+    else:
+        app_logger.error(f"Ошибка API: {status_code}, {result}")
+        return None
