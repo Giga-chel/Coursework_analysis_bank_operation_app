@@ -28,6 +28,7 @@ def report_to_file(filename=None):
     Returns:
         Callable: Декоратор, оборачивающий функцию.
     """
+
     def decorator(func):
         @functools.wraps(func)
         def wrapper(*args, **kwargs):
@@ -55,25 +56,26 @@ def report_to_file(filename=None):
     else:
         return decorator
 
+
 @report_to_file
 def spending_by_weekday(df: pd.DataFrame, date: str | None = None, category: str | None = None) -> str:
     """Возвращает средние траты в рабочие и выходные дни за последние 3 месяца.
 
-        Анализирует траты за период от указанной даты назад на 3 месяца.
-        Разделяет операции на рабочие дни (Пн-Пт) и выходные (Сб-Вс).
+    Анализирует траты за период от указанной даты назад на 3 месяца.
+    Разделяет операции на рабочие дни (Пн-Пт) и выходные (Сб-Вс).
 
-        Args:
-            df (pd.DataFrame): DataFrame с транзакциями.
-            date (str, optional): Дата отсчета в формате 'YYYY-MM-DD'.
-                                  Если не указана, используется текущая дата. По умолчанию None.
-            category (str, optional): Категория для фильтрации транзакций.
-                                      Если не указана, учитываются все категории. По умолчанию None.
+    Args:
+        df (pd.DataFrame): DataFrame с транзакциями.
+        date (str, optional): Дата отсчета в формате 'YYYY-MM-DD'.
+                              Если не указана, используется текущая дата. По умолчанию None.
+        category (str, optional): Категория для фильтрации транзакций.
+                                  Если не указана, учитываются все категории. По умолчанию None.
 
-        Returns:
-            str: JSON-строка со средними тратами для рабочих и выходных дней.
-                 Формат: {"Рабочие дни": 100.0, "Выходные дни": 200.0}.
-        """
-    df["Дата операции"] = pd.to_datetime(df["Дата операции"], errors='coerce', dayfirst=True)
+    Returns:
+        str: JSON-строка со средними тратами для рабочих и выходных дней.
+             Формат: {"Рабочие дни": 100.0, "Выходные дни": 200.0}.
+    """
+    df["Дата операции"] = pd.to_datetime(df["Дата операции"], errors="coerce", dayfirst=True)
     if date is None:
         current_date = datetime.datetime.now()
     else:
