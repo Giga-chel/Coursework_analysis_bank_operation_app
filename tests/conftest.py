@@ -18,3 +18,11 @@ def test_transactions_list() -> list:
         {"Дата операции": "2020-06-01", "Сумма операции": -100.0, "Кэшбэк": 1.0, "Категория": "Другое"},
     ]
     return transactions
+
+@pytest.fixture
+def mock_user_settings():
+    settings_dict = {
+        "user_currencies": ["EUR", "RUB"],
+        "user_stocks": ["AMZN", "GOOGL", "MSFT"]
+    }
+    return settings_dict
