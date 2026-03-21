@@ -50,3 +50,15 @@ def test_get_currency_rates_success(mock_getenv, mock_get):
     assert result == 75.5
     mock_get.assert_called_once()
 
+
+@patch("src.utils.requests.get")
+@patch("src.utils.os.getenv", return_value="test_api_key")
+def test_get_currency_rates_api_error(mock_getenv, mock_get):
+    mock_response = mock_get.return_value
+    mock_response.status_code = 500
+    mock_response.text = "Server Error"
+
+    result = get_currency_rates("EUR")
+
+    assert result is None
+
