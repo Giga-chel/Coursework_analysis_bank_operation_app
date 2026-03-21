@@ -49,3 +49,12 @@ def events(df: pd.DataFrame, date: str, range_type: str = "M") -> str:
     if cat_rest_sum != 0:
         sum_expenses_rest = round(abs(cat_rest_sum))
         expenses_main.append({"category": "Остальное", "amount": sum_expenses_rest})
+
+    expenses_cash_transfer = df_expenses[df_expenses["Категория"].isin(["Наличные", "Переводы"])]
+    expenses_cash_transfer_sum = expenses_cash_transfer.groupby("Категория")["Сумма операции"].sum()
+    expenses_cash_transfer_sum_sorted = expenses_cash_transfer_sum.sort_values(ascending=True)
+
+    transfers_and_cash_list = []
+    for cat, amount in expenses_cash_transfer_sum_sorted.items():
+        sum_transfer = round(abs(amount))
+        transfers_and_cash_list.append({"category": cat, "amount": sum_transfer})
