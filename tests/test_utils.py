@@ -30,3 +30,9 @@ def test_load_user_settings_success():
 
         assert result == {"user_currencies": ["USD"], "user_stocks": ["AAPL"]}
 
+
+def test_load_user_settings_error():
+    with patch("builtins.open", side_effect=FileNotFoundError):
+        result = load_user_settings("bad_path.json")
+
+        assert result == {}
