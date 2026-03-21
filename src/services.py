@@ -1,10 +1,11 @@
+from __future__ import annotations
 import math
 import datetime
 import json
 import logging
 import os
 
-from typing import List, Dict, Any, Union
+from typing import Any
 from collections import defaultdict
 
 app_logger = logging.getLogger(__name__)
@@ -15,7 +16,7 @@ file_handler.setFormatter(formatter)
 app_logger.addHandler(file_handler)
 app_logger.setLevel(logging.DEBUG)
 
-def investment_bank(month: str, transactions: List[Dict[str, Any]], limit: int) -> str:
+def investment_bank(month: str, transactions: list[dict[str, Any]], limit: int) -> str:
     """Функция возвращает сумму, которую удалось бы отложить в 'Инвесткопилку'.
 
     Args:
@@ -26,6 +27,10 @@ def investment_bank(month: str, transactions: List[Dict[str, Any]], limit: int) 
     Returns:
         str: JSON-строка с суммой накоплений.
     """
+    if limit <= 0:
+        app_logger.error(f"Некорректный лимит округления: {limit}")
+        return json.dumps({"investment_bank": 0.0})
+
     total_savings = 0
 
     for transaction in transactions:
@@ -34,8 +39,8 @@ def investment_bank(month: str, transactions: List[Dict[str, Any]], limit: int) 
             if not date_str:
                 continue
 
-            date_str = datetime.datetime.strptime(date_str, "%Y-%m-%d").date()
-            transaction_month = date_str.strftime("%Y-%m")
+            date_obj = datetime.datetime.strptime(date_str, "%Y-%m-%d").date()
+            transaction_month = date_obj.strftime("%Y-%m")
             if month != transaction_month:
                 continue
 
@@ -57,7 +62,7 @@ def investment_bank(month: str, transactions: List[Dict[str, Any]], limit: int) 
 
     return json.dumps({"investment_bank": round(total_savings, 2)})
 
-def cashback_categories(year: int, month: int, transactions: List[Dict[str, Any]]) -> str:
+def cashback_categories(year: int, month: int, transactions: list[dict[str, Any]]) -> str:
     """Возвращает анализ выгодных категорий для повышенного кешбэка.
 
     Функция фильтрует транзакции за указанный год и месяц, суммирует кешбэк
@@ -72,7 +77,7 @@ def cashback_categories(year: int, month: int, transactions: List[Dict[str, Any]
         str: JSON-строка со словарем, где ключи — категории, а значения — сумма кешбэка.
     """
 
-    def is_match(t: Dict[str, Any]) -> bool:
+    def is_match(t: dict[str, Any]) -> bool:
         try:
             date_str = t.get("Дата операции")
             if not date_str:

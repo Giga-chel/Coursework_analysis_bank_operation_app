@@ -1,10 +1,11 @@
+from __future__ import annotations
 import pandas as pd
 from datetime import datetime, timedelta
 import json
 import logging
 import os
 
-from typing import List, Dict, Any
+from typing import Any
 from src.utils import load_user_settings, get_currency_rates, get_stock_prices
 
 app_logger = logging.getLogger(__name__)
@@ -53,7 +54,7 @@ def events(df: pd.DataFrame, date: str, range_type: str = "M") -> str:
     cat_rest = cat_sum_sorted.iloc[7:]
     cat_rest_sum = cat_rest.sum()
 
-    expenses_main: List[Dict[str, Any]] = []
+    expenses_main: list[dict[str, Any]] = []
     for cat, amount in cat_top_seven.items():
         sum_top_expen = int(round(abs(amount)))
         expenses_main.append({"category": cat, "amount": sum_top_expen})
@@ -74,7 +75,7 @@ def events(df: pd.DataFrame, date: str, range_type: str = "M") -> str:
     cat_sum_income = cat_grp_income["Сумма операции"].sum()
     cat_sum_income_sorted = cat_sum_income.sort_values(ascending=False)
 
-    income_main: List[Dict[str, Any]] = []
+    income_main: list[dict[str, Any]] = []
     for cat, amount in cat_sum_income_sorted.items():
         sum_income = int(round(abs(amount)))
         income_main.append({"category": cat, "amount": sum_income})

@@ -1,3 +1,4 @@
+from __future__ import annotations
 import pandas as pd
 import logging
 import json
@@ -5,7 +6,6 @@ import os
 import requests
 
 from dotenv import load_dotenv
-from typing import Union, List, Dict
 
 load_dotenv()
 
@@ -27,7 +27,7 @@ def get_xlsx_data(file_path: str) -> pd.DataFrame:
         df = pd.DataFrame()
     return df
 
-def load_user_settings(file_path: str) -> dict[str, Union[List, str]]:
+def load_user_settings(file_path: str) -> dict[str, list | str]:
     """Функция возвращающая словарь из библиотеки json"""
     try:
         with open(file_path, "r", encoding="utf-8") as f:
@@ -37,7 +37,7 @@ def load_user_settings(file_path: str) -> dict[str, Union[List, str]]:
         data = {}
     return data
 
-def get_currency_rates(currency: str) -> Union[float, None]:
+def get_currency_rates(currency: str) -> float | None:
     """Функция делающая запрос курс валют"""
     url = "https://api.apilayer.com/exchangerates_data/latest"
     api_key = os.getenv("API_KEY")
@@ -54,7 +54,7 @@ def get_currency_rates(currency: str) -> Union[float, None]:
             rate = result["rates"]["RUB"]
             return rate
         else:
-            app_logger.error(f"Ошибка API: {status_code}. Ответ: {response.txt}")
+            app_logger.error(f"Ошибка API: {status_code}. Ответ: {response.text}")
             return None
 
     except Exception as e:
@@ -73,11 +73,10 @@ def get_stock_prices(symbols: list[str]) -> list[dict]:
         try:
             response = requests.get(url, headers=headers, params=payload)
             status_code = response.status_code
+            result = response.json()
 
-            if status_code == 200 and "close" in result:
-                result = response.json()
+            if status_code == 200:
                 if "close" in result:
-                    print(f"Ответ API для {symbol}:", result)
                     price = result["close"]
                     stock_data = {"symbol": symbol, "price": price}
                     app_logger.info(f"Успешно получена цена для {symbol}: {price}")

@@ -1,3 +1,4 @@
+from __future__ import annotations
 import math
 import datetime
 import json
@@ -55,7 +56,7 @@ def report_to_file(filename=None):
         return decorator
 
 @report_to_file
-def spending_by_weekday(df: pd.DataFrame, date=None, category=None):
+def spending_by_weekday(df: pd.DataFrame, date: str | None = None, category: str | None = None) -> str:
     """Возвращает средние траты в рабочие и выходные дни за последние 3 месяца.
 
         Анализирует траты за период от указанной даты назад на 3 месяца.
@@ -72,7 +73,7 @@ def spending_by_weekday(df: pd.DataFrame, date=None, category=None):
             str: JSON-строка со средними тратами для рабочих и выходных дней.
                  Формат: {"Рабочие дни": 100.0, "Выходные дни": 200.0}.
         """
-    df["Дата операции"] = pd.to_datetime(df["Дата операции"], format='%d.%m.%Y %H:%M:%S', errors='coerce')
+    df["Дата операции"] = pd.to_datetime(df["Дата операции"], errors='coerce', dayfirst=True)
     if date is None:
         current_date = datetime.datetime.now()
     else:
