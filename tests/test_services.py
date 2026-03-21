@@ -15,3 +15,12 @@ def test_investment_bank_wrong_month(test_transactions_list):
     result = json.loads(result_json)
 
     assert result["investment_bank"] == 0.0
+
+
+def test_cashback_filter(test_transactions_list):
+    result_json = cashback_categories(2020, 5, test_transactions_list)
+    result = json.loads(result_json)
+
+    assert "Такси" in result
+    assert result["Такси"] == 5.0
+    assert "Другое" not in result
