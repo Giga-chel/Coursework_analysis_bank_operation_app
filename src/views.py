@@ -1,0 +1,30 @@
+import pandas as pd
+from datetime import datetime, timedelta
+import json
+import logging
+import os
+
+from src.utils import load_user_settings, get_currency_rates, get_stock_prices
+
+app_logger = logging.getLogger(__name__)
+os.makedirs("logs", exist_ok=True)
+file_handler = logging.FileHandler("logs/views.log", "w", encoding="utf-8")
+formatter = logging.Formatter("%(asctime)s - %(name)s - %(levelname)s - %(message)s")
+file_handler.setFormatter(formatter)
+app_logger.addHandler(file_handler)
+app_logger.setLevel(logging.DEBUG)
+
+def events(df: pd.DataFrame, date: str, range_type: str = "M") -> str:
+    """Функция собирающая данные в JSON-файл"""
+    date_obj = datetime.strptime(date, "%Y-%m-%d")
+    date_pd = pd.to_datetime(date_obj)
+
+    df["Дата операции"] = pd.to_datetime(df["Дата операции"])
+    if range_type == "W":
+        start_date = date_pd - timedelta(days=date_pd.weekday())
+    elif range_type == "Y":
+        start_date = date_pd.replace(month=1, day=1)
+    elif range_type == "ALL":
+        start_date = df["Дата операции"].min()
+    else:
+        start_date = date_pd.replace(day=1)
