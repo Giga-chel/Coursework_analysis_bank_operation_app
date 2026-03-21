@@ -67,3 +67,8 @@ def events(df: pd.DataFrame, date: str, range_type: str = "M") -> str:
     for cat, amount in cat_sum_income_sorted.items():
         sum_income = round(abs(amount))
         income_main.append({"category": cat, "amount": sum_income})
+
+        df_expenses_sum = df_expenses["Сумма операции"].sum()
+        df_expenses_sum_main = round(abs(df_expenses_sum))
+        df_income_sum = df_income["Сумма операции"].sum()
+        df_income_sum_main = round(abs(df_income_sum))
