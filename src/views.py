@@ -81,3 +81,16 @@ def events(df: pd.DataFrame, date: str, range_type: str = "M") -> str:
             currency_rates_list.append({"currency": currency, "rate": get_currency_rates_api})
 
     stock_prices_list = get_stock_prices(settings["user_stocks"])
+
+    result = {
+        "expenses":{"total_amount": df_expenses_sum_main,
+                "main": expenses_main,
+                "transfers_and_cash": transfers_and_cash_list,
+                  },
+        "income":{"total_amount": df_income_sum_main,
+                  "main": income_main,
+                },
+        "currency_rates":currency_rates_list,
+        "stock_prices":stock_prices_list
+    }
+    return json.dumps(result, ensure_ascii=False, indent=4)
