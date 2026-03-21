@@ -4,8 +4,9 @@ from unittest.mock import patch
 
 from src.views import events
 
-@patch('src.views.get_stock_prices')
-@patch('src.views.get_currency_rates')
+
+@patch("src.views.get_stock_prices")
+@patch("src.views.get_currency_rates")
 def test_events_date_filtering(mock_get_currency, mock_get_stocks, test_transactions_df):
     mock_get_currency.return_value = 75.0
     mock_get_stocks.return_value = [{"symbol": "AMZN", "price": 100}]
@@ -21,8 +22,8 @@ def test_events_date_filtering(mock_get_currency, mock_get_stocks, test_transact
     assert "Супермаркеты" in categories
 
 
-@patch('src.views.get_stock_prices')
-@patch('src.views.get_currency_rates')
+@patch("src.views.get_stock_prices")
+@patch("src.views.get_currency_rates")
 def test_events_expenses_split(mock_get_currency, mock_get_stocks, test_transactions_df):
     mock_get_currency.return_value = 75.0
     mock_get_stocks.return_value = []
@@ -43,12 +44,15 @@ def test_events_expenses_split(mock_get_currency, mock_get_stocks, test_transact
     assert "Переводы" not in main_categories
 
 
-@pytest.mark.parametrize("range_type, expected_sum", [
-    ("M", 600),
-    ("ALL", 650),
-])
-@patch('src.views.get_stock_prices')
-@patch('src.views.get_currency_rates')
+@pytest.mark.parametrize(
+    "range_type, expected_sum",
+    [
+        ("M", 600),
+        ("ALL", 650),
+    ],
+)
+@patch("src.views.get_stock_prices")
+@patch("src.views.get_currency_rates")
 def test_events_ranges(mock_get_currency, mock_get_stocks, test_transactions_df, range_type, expected_sum):
     mock_get_currency.return_value = 75.0
     mock_get_stocks.return_value = []
