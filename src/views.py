@@ -4,6 +4,7 @@ import json
 import logging
 import os
 
+from typing import List, Dict, Any
 from src.utils import load_user_settings, get_currency_rates, get_stock_prices
 
 app_logger = logging.getLogger(__name__)
@@ -15,39 +16,49 @@ app_logger.addHandler(file_handler)
 app_logger.setLevel(logging.DEBUG)
 
 def events(df: pd.DataFrame, date: str, range_type: str = "M") -> str:
-    """Функция собирающая данные в JSON-файл"""
+    """Функция формирует отчет о событиях за период.
+
+    Args:
+    df (pd.DataFrame): Датафрейм с транзакциями.
+    date (str): Дата в формате 'YYYY-MM-DD'.
+    range_type (str): Тип диапазона ('W', 'M', 'Y', 'ALL').
+
+    Returns:
+    str: JSON-строка с результатами анализа.
+    """
     date_obj = datetime.strptime(date, "%Y-%m-%d")
     date_pd = pd.to_datetime(date_obj)
 
-    df["Дата операции"] = pd.to_datetime(df["Дата операции"])
+    dates = pd.to_datetime(df["Дата операции"])
     if range_type == "W":
         start_date = date_pd - timedelta(days=date_pd.weekday())
     elif range_type == "Y":
         start_date = date_pd.replace(month=1, day=1)
     elif range_type == "ALL":
-        start_date = df["Дата операции"].min()
+        start_date = dates.min()
     else:
         start_date = date_pd.replace(day=1)
 
-    mask = (df["Дата операции"] >= start_date) & (df["Дата операции"] <= date_pd)
+    mask = (dates >= start_date) & (dates <= date_pd)
     filtered_df = df[mask]
 
     df_expenses = filtered_df[filtered_df["Сумма операции"] < 0]
     df_income = filtered_df[filtered_df["Сумма операции"] > 0]
 
-    cat_grp_expenses = df_expenses.groupby("Категория")
+    df_main_expenses = df_expenses[~df_expenses["Категория"].isin(["Наличные", "Переводы"])]
+    cat_grp_expenses = df_main_expenses.groupby("Категория")
     cat_sum = cat_grp_expenses["Сумма операции"].sum()
     cat_sum_sorted = cat_sum.sort_values(ascending=True)
     cat_top_seven = cat_sum_sorted.head(7)
     cat_rest = cat_sum_sorted.iloc[7:]
     cat_rest_sum = cat_rest.sum()
 
-    expenses_main = []
+    expenses_main: List[Dict[str, Any]] = []
     for cat, amount in cat_top_seven.items():
-        sum_top_expen = round(abs(amount))
+        sum_top_expen = int(round(abs(amount)))
         expenses_main.append({"category": cat, "amount": sum_top_expen})
     if cat_rest_sum != 0:
-        sum_expenses_rest = round(abs(cat_rest_sum))
+        sum_expenses_rest = int(round(abs(cat_rest_sum)))
         expenses_main.append({"category": "Остальное", "amount": sum_expenses_rest})
 
     expenses_cash_transfer = df_expenses[df_expenses["Категория"].isin(["Наличные", "Переводы"])]
@@ -56,22 +67,22 @@ def events(df: pd.DataFrame, date: str, range_type: str = "M") -> str:
 
     transfers_and_cash_list = []
     for cat, amount in expenses_cash_transfer_sum_sorted.items():
-        sum_transfer = round(abs(amount))
+        sum_transfer = int(round(abs(amount)))
         transfers_and_cash_list.append({"category": cat, "amount": sum_transfer})
 
     cat_grp_income = df_income.groupby("Категория")
     cat_sum_income = cat_grp_income["Сумма операции"].sum()
     cat_sum_income_sorted = cat_sum_income.sort_values(ascending=False)
 
-    income_main = []
+    income_main: List[Dict[str, Any]] = []
     for cat, amount in cat_sum_income_sorted.items():
-        sum_income = round(abs(amount))
+        sum_income = nt(round(abs(amount)))
         income_main.append({"category": cat, "amount": sum_income})
 
-        df_expenses_sum = df_expenses["Сумма операции"].sum()
-        df_expenses_sum_main = round(abs(df_expenses_sum))
-        df_income_sum = df_income["Сумма операции"].sum()
-        df_income_sum_main = round(abs(df_income_sum))
+    df_expenses_sum = df_expenses["Сумма операции"].sum()
+    df_expenses_sum_main = int(round(abs(df_expenses_sum)))
+    df_income_sum = df_income["Сумма операции"].sum()
+    df_income_sum_main = int(round(abs(df_income_sum)))
 
     settings = load_user_settings("user_settings.json")
     currency_rates_list = []
