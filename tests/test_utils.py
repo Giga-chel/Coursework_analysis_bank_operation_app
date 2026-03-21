@@ -14,3 +14,10 @@ def test_get_xlsx_data_success():
         assert not result.empty
         assert list(result.columns) == ["A", "B"]
 
+
+def test_get_xlsx_data_error():
+    # Тестируем обработку ошибки при чтении
+    with patch("pandas.read_excel", side_effect=FileNotFoundError("Error")):
+        result = get_xlsx_data("non_existent.xlsx")
+
+        assert result.empty
