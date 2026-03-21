@@ -72,3 +72,10 @@ def events(df: pd.DataFrame, date: str, range_type: str = "M") -> str:
         df_expenses_sum_main = round(abs(df_expenses_sum))
         df_income_sum = df_income["Сумма операции"].sum()
         df_income_sum_main = round(abs(df_income_sum))
+
+    settings = load_user_settings("user_settings.json")
+    currency_rates_list = []
+    for currency in settings["user_currencies"]:
+        get_currency_rates_api = get_currency_rates(currency)
+        if get_currency_rates_api is not None:
+            currency_rates_list.append({"currency": currency, "rate": get_currency_rates_api})
