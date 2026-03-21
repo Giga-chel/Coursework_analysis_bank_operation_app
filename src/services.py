@@ -16,6 +16,7 @@ file_handler.setFormatter(formatter)
 app_logger.addHandler(file_handler)
 app_logger.setLevel(logging.DEBUG)
 
+
 def investment_bank(month: str, transactions: list[dict[str, Any]], limit: int) -> str:
     """Функция возвращает сумму, которую удалось бы отложить в 'Инвесткопилку'.
 
@@ -61,6 +62,7 @@ def investment_bank(month: str, transactions: list[dict[str, Any]], limit: int) 
             continue
 
     return json.dumps({"investment_bank": round(total_savings, 2)})
+
 
 def cashback_categories(year: int, month: int, transactions: list[dict[str, Any]]) -> str:
     """Возвращает анализ выгодных категорий для повышенного кешбэка.
