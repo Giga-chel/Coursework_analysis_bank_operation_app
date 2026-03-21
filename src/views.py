@@ -29,7 +29,7 @@ def events(df: pd.DataFrame, date: str, range_type: str = "M") -> str:
     date_obj = datetime.strptime(date, "%Y-%m-%d")
     date_pd = pd.to_datetime(date_obj)
 
-    dates = pd.to_datetime(df["Дата операции"])
+    dates = pd.to_datetime(df["Дата операции"], dayfirst=True)
     if range_type == "W":
         start_date = date_pd - timedelta(days=date_pd.weekday())
     elif range_type == "Y":
@@ -84,7 +84,9 @@ def events(df: pd.DataFrame, date: str, range_type: str = "M") -> str:
     df_income_sum = df_income["Сумма операции"].sum()
     df_income_sum_main = int(round(abs(df_income_sum)))
 
-    settings = load_user_settings("user_settings.json")
+    root_path = os.path.dirname(os.path.dirname(__file__))
+    settings_path = os.path.join(root_path, "user_settings.json")
+    settings = load_user_settings(settings_path)
     currency_rates_list = []
     for currency in settings["user_currencies"]:
         get_currency_rates_api = get_currency_rates(currency)

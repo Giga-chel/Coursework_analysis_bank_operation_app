@@ -21,6 +21,7 @@ def get_xlsx_data(file_path: str) -> pd.DataFrame:
     """Функция принимающая путь к файлу для чтения .xlsx и возврат к DataFrame"""
     try:
         df = pd.read_excel(file_path)
+        df.columns = df.columns.str.strip()
     except Exception as e:
         app_logger.error(f"Ошибка при чтении файла: {e}")
         df = pd.DataFrame()
@@ -43,15 +44,21 @@ def get_currency_rates(currency: str) -> Union[float, None]:
     payload = {"base": currency, "symbols": "RUB"}
     headers = {"apikey": api_key}
     app_logger.info(f"Запрос курса для {currency}...")
-    response = requests.get(url, headers=headers, params=payload)
 
-    status_code = response.status_code
-    result = response.json()
-    if status_code == 200:
-        rate = result["rates"]["RUB"]
-        return rate
-    else:
-        app_logger.error(f"Ошибка API: {status_code}, {result}")
+    try:
+        response = requests.get(url, headers=headers, params=payload)
+        status_code = response.status_code
+
+        if status_code == 200:
+            result = response.json()
+            rate = result["rates"]["RUB"]
+            return rate
+        else:
+            app_logger.error(f"Ошибка API: {status_code}. Ответ: {response.txt}")
+            return None
+
+    except Exception as e:
+        app_logger.error(f"Исключение при запросе курса: {e}")
         return None
 
 def get_stock_prices(symbols: list[str]) -> list[dict]:
@@ -62,16 +69,26 @@ def get_stock_prices(symbols: list[str]) -> list[dict]:
         api_key = os.getenv("TW_DATA_KEY")
         payload = {"symbol": symbol}
         headers = {"apikey": api_key}
-        response = requests.get(url, headers=headers, params=payload)
 
-        status_code = response.status_code
-        result = response.json()
-        if status_code == 200:
-            price = result["close"]
-            stock_data = {"symbol": symbol, "price": price}
-            app_logger.info(f"Успешно получена цена для {symbol}: {price}")
-            stock_prices_list.append(stock_data)
-        else:
-            app_logger.warning(f"Ошибка API: {status_code}, {result}")
-            continue
+        try:
+            response = requests.get(url, headers=headers, params=payload)
+            status_code = response.status_code
+
+            if status_code == 200 and "close" in result:
+                result = response.json()
+                if "close" in result:
+                    print(f"Ответ API для {symbol}:", result)
+                    price = result["close"]
+                    stock_data = {"symbol": symbol, "price": price}
+                    app_logger.info(f"Успешно получена цена для {symbol}: {price}")
+                    stock_prices_list.append(stock_data)
+                else:
+                    app_logger.warning(f"Нет ключа 'close' в ответе для {symbol}: {result}")
+            else:
+                app_logger.warning(f"Ошибка API: {status_code}. Ответ: {response.text}")
+                continue
+
+        except Exception as e:
+            app_logger.error(f"Ошибка при запросе акций {symbol}: {e}")
+
     return stock_prices_list

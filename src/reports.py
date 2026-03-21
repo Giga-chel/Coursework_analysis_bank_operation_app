@@ -72,7 +72,7 @@ def spending_by_weekday(df: pd.DataFrame, date=None, category=None):
             str: JSON-строка со средними тратами для рабочих и выходных дней.
                  Формат: {"Рабочие дни": 100.0, "Выходные дни": 200.0}.
         """
-    dates = pd.to_datetime(df["Дата операции"])
+    df["Дата операции"] = pd.to_datetime(df["Дата операции"], format='%d.%m.%Y %H:%M:%S', errors='coerce')
     if date is None:
         current_date = datetime.datetime.now()
     else:
@@ -80,7 +80,7 @@ def spending_by_weekday(df: pd.DataFrame, date=None, category=None):
 
     start_date = current_date - pd.DateOffset(months=3)
 
-    mask = (dates >= start_date) & (dates <= current_date)
+    mask = (df["Дата операции"] >= start_date) & (df["Дата операции"] <= current_date)
     filtered_df = df[mask]
 
     if category is not None:
