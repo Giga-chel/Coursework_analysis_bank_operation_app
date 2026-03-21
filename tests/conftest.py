@@ -1,14 +1,16 @@
 import pytest
 import pandas as pd
 
+
 @pytest.fixture
 def test_transactions_df() -> pd.DataFrame:
     data = {
-    "Дата операции": ["2020-05-20", "2020-05-15", "2020-05-10", "2020-04-01"],
-    "Сумма операции": [-100.0, -500.0, 1000.0, -50.0],
-    "Категория": ["Супермаркеты", "Переводы", "Зарплата", "Кафе"],
+        "Дата операции": ["20.05.2020", "15.05.2020", "10.05.2020", "01.04.2020"],
+        "Сумма операции": [-100.0, -500.0, 1000.0, -50.0],
+        "Категория": ["Супермаркеты", "Переводы", "Зарплата", "Кафе"],
     }
     return pd.DataFrame(data)
+
 
 @pytest.fixture
 def test_transactions_list() -> list:
@@ -19,10 +21,8 @@ def test_transactions_list() -> list:
     ]
     return transactions
 
+
 @pytest.fixture
 def mock_user_settings():
-    settings_dict = {
-        "user_currencies": ["EUR", "RUB"],
-        "user_stocks": ["AMZN", "GOOGL", "MSFT"]
-    }
+    settings_dict = {"user_currencies": ["EUR", "RUB"], "user_stocks": ["AMZN", "GOOGL", "MSFT"]}
     return settings_dict
