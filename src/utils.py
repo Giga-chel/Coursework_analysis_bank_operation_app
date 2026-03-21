@@ -25,3 +25,8 @@ def get_xlsx_data(file_path: str) -> pd.DataFrame:
         app_logger.error(f"Ошибка при чтении файла: {e}")
         df = pd.DataFrame()
     return df
+
+def load_user_settings(file_path: str) -> dict[str, Union[List, str]]:
+    """Функция возвращающая словарь из библиотеки json"""
+    with open(file_path, "r", encoding="utf-8") as f:
+        return json.load(f)
