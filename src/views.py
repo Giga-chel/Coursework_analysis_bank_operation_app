@@ -79,3 +79,5 @@ def events(df: pd.DataFrame, date: str, range_type: str = "M") -> str:
         get_currency_rates_api = get_currency_rates(currency)
         if get_currency_rates_api is not None:
             currency_rates_list.append({"currency": currency, "rate": get_currency_rates_api})
+
+    stock_prices_list = get_stock_prices(settings["user_stocks"])
