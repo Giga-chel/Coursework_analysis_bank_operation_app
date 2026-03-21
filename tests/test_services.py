@@ -32,3 +32,9 @@ def test_cashback_filter(test_transactions_list):
     assert "Такси" in result
     assert result["Такси"] == 5.0
     assert "Другое" not in result
+
+def test_cashback_missing_keys():
+    transactions = [{"Дата операции": "2020-05-10", "Сумма операции": -100}]
+    result_json = cashback_categories(2020, 5, transactions)
+    result = json.loads(result_json)
+    assert result == {}
