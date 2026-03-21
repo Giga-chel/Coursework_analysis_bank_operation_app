@@ -21,3 +21,12 @@ def test_get_xlsx_data_error():
         result = get_xlsx_data("non_existent.xlsx")
 
         assert result.empty
+
+
+def test_load_user_settings_success():
+    mock_data = '{"user_currencies": ["USD"], "user_stocks": ["AAPL"]}'
+    with patch("builtins.open", mock_open(read_data=mock_data)):
+        result = load_user_settings("fake_settings.json")
+
+        assert result == {"user_currencies": ["USD"], "user_stocks": ["AAPL"]}
+
