@@ -76,3 +76,15 @@ def test_get_stock_prices_success(mock_getenv, mock_get):
     assert len(result) == 1
     assert result[0] == {"symbol": "AAPL", "price": 150.0}
 
+
+@patch("src.utils.requests.get")
+@patch("src.utils.os.getenv", return_value="test_api_key")
+def test_get_stock_prices_partial_fail(mock_getenv, mock_get):
+    mock_response = mock_get.return_value
+    mock_response.status_code = 200
+    mock_response.json.return_value = {"message": "Invalid symbol"}
+
+    symbols = ["INVALID"]
+    result = get_stock_prices(symbols)
+
+    assert result == []
