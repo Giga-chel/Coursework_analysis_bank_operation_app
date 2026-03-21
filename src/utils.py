@@ -49,3 +49,25 @@ def get_currency_rates(currency: str) -> Union[float, None]:
     else:
         app_logger.error(f"Ошибка API: {status_code}, {result}")
         return None
+
+def get_stock_prices(symbols: list[str]) -> list[dict]:
+    """Функция делающая запрос акций"""
+    stock_prices_list = []
+    for symbol in symbols:
+        url = "https://api.twelvedata.com/quote"
+        api_key = os.getenv("TW_DATA_KEY")
+        payload = {"symbol": symbol}
+        headers = {"apikey": api_key}
+        response = requests.get(url, headers=headers, params=payload)
+
+        status_code = response.status_code
+        result = response.json()
+        if status_code == 200:
+            app_logger.info(f"Успешно получена цена для {symbol}: {price}")
+            price = result["close"]
+            stock_data = {"symbol": symbol, "price": price}
+            stock_prices_list.append(stock_data)
+        else:
+            app_logger.warning(f"Ошибка API: {status_code}, {result}")
+            continue
+    return stock_prices_list
